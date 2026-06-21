@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EducaFin — Seu dinheiro no controle</title>
+
+  <!-- Fontes: Fraunces (títulos, com personalidade) + Nunito (corpo, muito legível) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Ícones Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js para o gráfico de categorias -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ CABEÇALHO FIXO ============ -->
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div class="logo">
+        <span class="logo-icone"><i class="fa-solid fa-piggy-bank"></i></span>
+        <div>
+          <h1>EducaFin</h1>
+          <p class="logo-sub">Seu dinheiro no controle</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MENSAGEM DE FEEDBACK (toast) ============ -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ ÁREA PRINCIPAL ============ -->
+  <main id="app">
+
+    <!-- ===== TELA 1: HOME ===== -->
+    <section id="tela-home" class="tela tela-ativa">
+      <div class="saudacao">
+        <h2 id="saudacao-texto">Olá! 👋</h2>
+        <p class="saudacao-sub">Vamos cuidar do seu dinheiro hoje?</p>
+      </div>
+
+      <!-- Card de saldo (o destaque principal) -->
+      <div class="card-saldo" id="card-saldo">
+        <p class="card-saldo-titulo">Seu saldo agora</p>
+        <h3 class="card-saldo-valor" id="saldo-valor">R$ 0,00</h3>
+        <div id="aviso-gasto-excessivo" class="aviso-alerta escondido">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>Atenção: você está gastando mais do que ganha!</span>
+        </div>
+      </div>
+
+      <!-- Resumo de entradas e saídas -->
+      <div class="resumo-linha">
+        <div class="resumo-item resumo-verde">
+          <div class="resumo-icone"><i class="fa-solid fa-arrow-trend-up"></i></div>
+          <div>
+            <p class="resumo-label">Você ganhou</p>
+            <p class="resumo-valor" id="total-renda">R$ 0,00</p>
+          </div>
+        </div>
+        <div class="resumo-item resumo-vermelho">
+          <div class="resumo-icone"><i class="fa-solid fa-arrow-trend-down"></i></div>
+          <div>
+            <p class="resumo-label">Você gastou</p>
+            <p class="resumo-valor" id="total-gastos">R$ 0,00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botões grandes de ação -->
+      <h4 class="secao-titulo">O que você quer fazer?</h4>
+      <div class="botoes-acao">
+        <button class="botao-acao botao-gasto" data-ir="tela-gasto">
+          <i class="fa-solid fa-circle-minus"></i>
+          <span>Adicionar Gasto</span>
+        </button>
+        <button class="botao-acao botao-renda" data-ir="tela-renda">
+          <i class="fa-solid fa-circle-plus"></i>
+          <span>Adicionar Renda</span>
+        </button>
+        <button class="botao-acao botao-relatorio" data-ir="tela-relatorio">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Ver Relatório</span>
+        </button>
+        <button class="botao-acao botao-aprender" data-ir="tela-aprender">
+          <i class="fa-solid fa-lightbulb"></i>
+          <span>Aprender</span>
+        </button>
+      </div>
+
+      <!-- Dica rápida rotativa -->
+      <div class="dica-rapida" id="dica-rapida">
+        <div class="dica-rapida-icone"><i class="fa-solid fa-seedling"></i></div>
+        <div>
+          <p class="dica-rapida-titulo">Dica do dia</p>
+          <p class="dica-rapida-texto" id="dica-rapida-texto">Anote todos os seus gastos, até os pequenos. Eles somam muito no fim do mês!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TELA 2: ADICIONAR GASTO ===== -->
+    <section id="tela-gasto" class="tela">
+      <button class="botao-voltar" data-ir="tela-home">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Adicionar Gasto</h2>
+      <p class="tela-sub">Registre uma despesa para saber para onde vai seu dinheiro.</p>
+
+      <form id="form-gasto" class="formulario" novalidate>
+        <label class="campo">
+          <span class="campo-label">O que você comprou ou pagou?</span>
+          <input type="text" id="gasto-descricao" placeholder="Ex: Feira da semana" required maxlength="60" />
+        </label>
+
+        <label class="campo">
+          <span class="campo-label">Quanto custou? (R$)</span>
+          <input type="number" id="gasto-valor" placeholder="0,00" min="0.01" step="0.01" required inputmode="decimal" />
+        </label>
+
+        <span class="campo-label">Qual o tipo?</span>
+        <div class="categorias" id="categorias-gasto">
+          <button type="button" class="categoria" data-cat="Alimentação">
+            <i class="fa-solid fa-utensils"></i> Alimentação
+          </button>
+          <button type="button" class="categoria" data-cat="Transporte">
+            <i class="fa-solid fa-bus"></i> Transporte
+          </button>
+          <button type="button" class="categoria" data-cat="Contas">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Contas
+          </button>
+          <button type="button" class="categoria" data-cat="Saúde">
+            <i class="fa-solid fa-heart-pulse"></i> Saúde
+          </button>
+          <button type="button" class="categoria" data-cat="Lazer">
+            <i class="fa-solid fa-face-smile"></i> Lazer
+          </button>
+          <button type="button" class="categoria" data-cat="Casa">
+            <i class="fa-solid fa-house"></i> Casa
+          </button>
+          <button type="button" class="categoria" data-cat="Outros">
+            <i class="fa-solid fa-ellipsis"></i> Outros
+          </button>
+        </div>
+        <input type="hidden" id="gasto-categoria" required />
+
+        <button type="submit" class="botao-salvar botao-salvar-vermelho">
+          <i class="fa-solid fa-check"></i> Salvar gasto
+        </button>
+      </form>
+    </section>
+
+    <!-- ===== TELA 3: ADICIONAR RENDA ===== -->
+    <section id="tela-renda" class="tela">
+      <button class="botao-voltar" data-ir="tela-home">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Adicionar Renda</h2>
+      <p class="tela-sub">Registre um dinheiro que você recebeu.</p>
+
+      <form id="form-renda" class="formulario" novalidate>
+        <label class="campo">
+          <span class="campo-label">De onde veio o dinheiro?</span>
+          <input type="text" id="renda-descricao" placeholder="Ex: Salário, bico, venda" required maxlength="60" />
+        </label>
+
+        <label class="campo">
+          <span class="campo-label">Quanto você recebeu? (R$)</span>
+          <input type="number" id="renda-valor" placeholder="0,00" min="0.01" step="0.01" required inputmode="decimal" />
+        </label>
+
+        <button type="submit" class="botao-salvar botao-salvar-verde">
+          <i class="fa-solid fa-check"></i> Salvar renda
+        </button>
+      </form>
+    </section>
+
+    <!-- ===== TELA 4: RELATÓRIO ===== -->
+    <section id="tela-relatorio" class="tela">
+      <button class="botao-voltar" data-ir="tela-home">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Seu Relatório</h2>
+      <p class="tela-sub">Veja para onde seu dinheiro está indo.</p>
+
+      <div class="grafico-wrap" id="grafico-wrap">
+        <canvas id="grafico-categorias"></canvas>
+        <div class="grafico-vazio escondido" id="grafico-vazio">
+          <i class="fa-solid fa-chart-pie"></i>
+          <p>Ainda não há gastos para mostrar.</p>
+          <p class="grafico-vazio-sub">Adicione um gasto para ver o gráfico.</p>
+        </div>
+      </div>
+
+      <h4 class="secao-titulo">Gastos por categoria</h4>
+      <div id="lista-categorias" class="lista-categorias">
+        <!-- Preenchido pelo JS -->
+      </div>
+
+      <h4 class="secao-titulo">Todos os seus gastos</h4>
+      <div id="lista-gastos" class="lista-gastos">
+        <!-- Preenchido pelo JS -->
+      </div>
+
+      <h4 class="secao-titulo">Todas as suas rendas</h4>
+      <div id="lista-rendas" class="lista-gastos">
+        <!-- Preenchido pelo JS -->
+      </div>
+    </section>
+
+    <!-- ===== TELA 5: APRENDER ===== -->
+    <section id="tela-aprender" class="tela">
+      <button class="botao-voltar" data-ir="tela-home">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Aprender sobre dinheiro</h2>
+      <p class="tela-sub">Dicas simples para o seu dia a dia.</p>
+
+      <div class="dicas">
+        <div class="card-dica">
+          <div class="card-dica-icone cor-azul"><i class="fa-solid fa-pen-to-square"></i></div>
+          <h3>Anote todos os seus gastos</h3>
+          <p>Saber para onde vai cada real ajuda a descobrir onde dá para economizar. Nada é pequeno demais: café, passagem, lanche — tudo conta.</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-vermelha"><i class="fa-solid fa-credit-card"></i></div>
+          <h3>Cuidado com os juros do cartão</h3>
+          <p>Pagar só o valor mínimo da fatura é uma armadilha. Os juros do cartão de crédito estão entre os mais altos do Brasil e a dívida cresce rápido.</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-laranja"><i class="fa-solid fa-scissors"></i></div>
+          <h3>Evite parcelar compras</h3>
+          <p>Parcelar parece bom, mas no fim do mês as prestações se juntam e "comem" seu salário. Antes de parcelar, pense: cabe no meu orçamento?</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-verde"><i class="fa-solid fa-list-check"></i></div>
+          <h3>Faça uma lista antes de comprar</h3>
+          <p>No mercado ou na farmácia, anote só o que precisa e siga a lista. Isso evita as compras "por impulso", que geralmente são as que fazem o dinheiro sumir.</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-azul"><i class="fa-solid fa-piggy-bank"></i></div>
+          <h3>Guarde um pouquinho todo mês</h3>
+          <p>Mesmo R$ 10 ou R$ 20 por mês já ajudam. A "reserva de emergência" é dinheiro guardado para imprevistos, como remédio ou conserto de algo em casa.</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-laranja"><i class="fa-solid fa-bell"></i></div>
+          <h3>Separe o necessário do desejo</h3>
+          <p>Comida e contas são necessários. Roupa nova e celular novo são desejos. Gaste primeiro com o necessário — o resto pode esperar.</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-vermelha"><i class="fa-solid fa-hand"></i></div>
+          <h3>Fuja de empréstimos fáceis</h3>
+          <p>Aqueles empréstimos pela internet ou de "agiota" têm juros altíssimos. Se precisar, procure o banco ou a Caixa antes. E sempre leia o contrato.</p>
+        </div>
+
+        <div class="card-dica">
+          <div class="card-dica-icone cor-verde"><i class="fa-solid fa-bullseye"></i></div>
+          <h3>Tenha um objetivo</h3>
+          <p>Quer comprar um fogão novo? Uma bicicleta? Coloque um nome no seu sonho e calcule quanto precisa guardar por mês. Fica mais fácil economizar com objetivo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TELA 6: FERRAMENTAS (hub das novas funções) ===== -->
+    <section id="tela-ferramentas" class="tela">
+      <h2 class="tela-titulo">Ferramentas</h2>
+      <p class="tela-sub">Recursos para planejar melhor seu dinheiro.</p>
+
+      <div class="botoes-acao">
+        <button class="botao-acao botao-calc" data-ir="tela-calculadora">
+          <i class="fa-solid fa-calculator"></i>
+          <span>Calculadora de Juros</span>
+        </button>
+        <button class="botao-acao botao-dividas" data-ir="tela-dividas">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+          <span>Minhas Dívidas</span>
+        </button>
+        <button class="botao-acao botao-cartao" data-ir="tela-cartao">
+          <i class="fa-solid fa-credit-card"></i>
+          <span>Cartão de Crédito</span>
+        </button>
+        <button class="botao-acao botao-zerar" id="botao-limpar">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Zerar Dados</span>
+        </button>
+      </div>
+
+      <div class="dica-rapida" style="margin-top:22px">
+        <div class="dica-rapida-icone"><i class="fa-solid fa-circle-info"></i></div>
+        <div>
+          <p class="dica-rapida-titulo">Para que serve isso?</p>
+          <p class="dica-rapida-texto">A <b>Calculadora</b> mostra como seu dinheiro cresce guardado (ou como a dívida aumenta). As <b>Dívidas</b> te ajudam a acompanhar quanto falta pagar. E o <b>Cartão</b> mostra o total de parcelas de cada mês para você não ser pego de surpresa.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TELA 7: CALCULADORA DE JUROS COMPOSTOS ===== -->
+    <section id="tela-calculadora" class="tela">
+      <button class="botao-voltar" data-ir="tela-ferramentas">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Calculadora de Juros</h2>
+      <p class="tela-sub">Veja como o dinheiro cresce (ou a dívida também).</p>
+
+      <!-- Alternador de modo -->
+      <div class="tabs" id="tabs-calc">
+        <button class="tab tab-ativa" data-modo="investir">
+          <i class="fa-solid fa-piggy-bank"></i> Investir
+        </button>
+        <button class="tab" data-modo="divida">
+          <i class="fa-solid fa-triangle-exclamation"></i> Dívida
+        </button>
+      </div>
+
+      <form id="form-calc" class="formulario" novalidate>
+        <label class="campo">
+          <span class="campo-label" id="label-inicial">Quanto você tem guardado hoje? (R$)</span>
+          <input type="number" id="calc-inicial" placeholder="0,00" min="0" step="0.01" value="100" inputmode="decimal" />
+        </label>
+
+        <label class="campo">
+          <span class="campo-label" id="label-mensal">Quanto vai guardar por mês? (R$)</span>
+          <input type="number" id="calc-mensal" placeholder="0,00" min="0" step="0.01" value="50" inputmode="decimal" />
+        </label>
+
+        <label class="campo">
+          <span class="campo-label">Taxa de juros por mês (%)</span>
+          <input type="number" id="calc-taxa" placeholder="Ex: 1" min="0" step="0.01" value="1" inputmode="decimal" />
+          <small class="campo-ajuda">Poupança tem cerca de 0,5% ao mês. Cartão cobra de 10% a 15% ao mês!</small>
+        </label>
+
+        <label class="campo">
+          <span class="campo-label">Por quantos meses?</span>
+          <input type="number" id="calc-meses" placeholder="12" min="1" step="1" value="24" inputmode="numeric" />
+        </label>
+
+        <button type="submit" class="botao-salvar botao-salvar-verde" id="botao-calcular">
+          <i class="fa-solid fa-calculator"></i> Calcular
+        </button>
+      </form>
+
+      <div id="calc-resultado" class="escondido">
+        <div class="card-resultado" id="card-resultado">
+          <p class="card-resultado-titulo" id="label-resultado">Você terá no final:</p>
+          <h3 class="card-resultado-valor" id="resultado-final">R$ 0,00</h3>
+          <div class="card-resultado-detalhes">
+            <div>
+              <p class="detalhe-label" id="label-aportado">Total que você guardou</p>
+              <p class="detalhe-valor" id="resultado-aportado">R$ 0,00</p>
+            </div>
+            <div>
+              <p class="detalhe-label" id="label-juros">Juros ganhos</p>
+              <p class="detalhe-valor" id="resultado-juros">R$ 0,00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grafico-wrap" style="margin-top:14px">
+          <canvas id="grafico-juros"></canvas>
+        </div>
+
+        <div class="dica-rapida" id="calc-explicacao" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ===== TELA 8: DÍVIDAS ===== -->
+    <section id="tela-dividas" class="tela">
+      <button class="botao-voltar" data-ir="tela-ferramentas">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Minhas Dívidas</h2>
+      <p class="tela-sub">Acompanhe quanto você ainda deve e o progresso dos pagamentos.</p>
+
+      <!-- Resumo das dívidas -->
+      <div class="card-saldo card-divida-resumo" id="card-divida-resumo">
+        <p class="card-saldo-titulo">Você ainda deve</p>
+        <h3 class="card-saldo-valor" id="total-divida">R$ 0,00</h3>
+        <p class="card-saldo-extra" id="total-divida-extra">Nenhuma dívida cadastrada</p>
+      </div>
+
+      <!-- Botão adicionar -->
+      <button class="botao-adicionar" id="abrir-form-divida">
+        <i class="fa-solid fa-plus"></i> Adicionar nova dívida
+      </button>
+
+      <!-- Formulário (escondido por padrão) -->
+      <form id="form-divida" class="formulario form-recolhivel escondido" novalidate>
+        <label class="campo">
+          <span class="campo-label">Nome da dívida</span>
+          <input type="text" id="divida-nome" placeholder="Ex: Empréstimo do banco" required maxlength="60" />
+        </label>
+
+        <span class="campo-label">Qual o tipo?</span>
+        <div class="categorias" id="categorias-divida">
+          <button type="button" class="categoria" data-cat="Empréstimo"><i class="fa-solid fa-building-columns"></i> Empréstimo</button>
+          <button type="button" class="categoria" data-cat="Cartão"><i class="fa-solid fa-credit-card"></i> Cartão</button>
+          <button type="button" class="categoria" data-cat="Crediário"><i class="fa-solid fa-store"></i> Crediário</button>
+          <button type="button" class="categoria" data-cat="Financiamento"><i class="fa-solid fa-house"></i> Financiamento</button>
+          <button type="button" class="categoria" data-cat="Outros"><i class="fa-solid fa-ellipsis"></i> Outros</button>
+        </div>
+        <input type="hidden" id="divida-tipo" required />
+
+        <label class="campo">
+          <span class="campo-label">Valor total da dívida (R$)</span>
+          <input type="number" id="divida-total" placeholder="0,00" min="0.01" step="0.01" required inputmode="decimal" />
+        </label>
+
+        <div class="linha-dupla">
+          <label class="campo">
+            <span class="campo-label">Total de parcelas</span>
+            <input type="number" id="divida-parcelas" placeholder="12" min="1" step="1" required inputmode="numeric" />
+          </label>
+
+          <label class="campo">
+            <span class="campo-label">Já pagou quantas?</span>
+            <input type="number" id="divida-pagas" placeholder="0" min="0" step="1" value="0" inputmode="numeric" />
+          </label>
+        </div>
+
+        <div class="linha-botoes">
+          <button type="button" class="botao-salvar botao-cancelar" id="cancelar-divida">Cancelar</button>
+          <button type="submit" class="botao-salvar botao-salvar-verde">
+            <i class="fa-solid fa-check"></i> Salvar
+          </button>
+        </div>
+      </form>
+
+      <!-- Lista -->
+      <div id="lista-dividas" class="lista-dividas"></div>
+    </section>
+
+    <!-- ===== TELA 9: CARTÃO DE CRÉDITO ===== -->
+    <section id="tela-cartao" class="tela">
+      <button class="botao-voltar" data-ir="tela-ferramentas">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+
+      <h2 class="tela-titulo">Cartão de Crédito</h2>
+      <p class="tela-sub">Controle suas compras parceladas e veja a fatura de cada mês.</p>
+
+      <!-- Seletor de mês -->
+      <div class="seletor-mes">
+        <button class="seletor-mes-btn" id="mes-anterior" aria-label="Mês anterior">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="seletor-mes-info">
+          <p class="seletor-mes-label">Fatura de</p>
+          <h3 class="seletor-mes-texto" id="mes-texto">—</h3>
+        </div>
+        <button class="seletor-mes-btn" id="mes-proximo" aria-label="Próximo mês">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Card da fatura do mês -->
+      <div class="card-fatura" id="card-fatura">
+        <p class="card-saldo-titulo">Total a pagar neste mês</p>
+        <h3 class="card-saldo-valor" id="fatura-total">R$ 0,00</h3>
+        <p class="card-saldo-extra" id="fatura-qtd">0 parcelas</p>
+      </div>
+
+      <!-- Botão adicionar compra -->
+      <button class="botao-adicionar" id="abrir-form-cartao">
+        <i class="fa-solid fa-plus"></i> Adicionar compra parcelada
+      </button>
+
+      <!-- Formulário -->
+      <form id="form-cartao" class="formulario form-recolhivel escondido" novalidate>
+        <label class="campo">
+          <span class="campo-label">O que você comprou?</span>
+          <input type="text" id="cartao-descricao" placeholder="Ex: Geladeira nova" required maxlength="60" />
+        </label>
+
+        <label class="campo">
+          <span class="campo-label">Valor total da compra (R$)</span>
+          <input type="number" id="cartao-valor" placeholder="0,00" min="0.01" step="0.01" required inputmode="decimal" />
+        </label>
+
+        <div class="linha-dupla">
+          <label class="campo">
+            <span class="campo-label">Em quantas parcelas?</span>
+            <input type="number" id="cartao-parcelas" placeholder="10" min="1" max="60" step="1" required inputmode="numeric" />
+          </label>
+
+          <label class="campo">
+            <span class="campo-label">Mês da 1ª parcela</span>
+            <input type="month" id="cartao-mes-inicio" required />
+          </label>
+        </div>
+
+        <p class="campo-ajuda" id="cartao-preview-parcela"></p>
+
+        <div class="linha-botoes">
+          <button type="button" class="botao-salvar botao-cancelar" id="cancelar-cartao">Cancelar</button>
+          <button type="submit" class="botao-salvar botao-salvar-verde">
+            <i class="fa-solid fa-check"></i> Salvar
+          </button>
+        </div>
+      </form>
+
+      <!-- Parcelas daquele mês -->
+      <h4 class="secao-titulo">Parcelas deste mês</h4>
+      <div id="lista-parcelas-mes" class="lista-gastos"></div>
+
+      <!-- Próximos meses -->
+      <h4 class="secao-titulo">Próximos 6 meses</h4>
+      <div id="previsao-meses" class="previsao-meses"></div>
+
+      <!-- Todas as compras parceladas -->
+      <h4 class="secao-titulo">Todas as compras parceladas</h4>
+      <div id="lista-compras-cartao" class="lista-gastos"></div>
+    </section>
+
+  </main>
+
+  <!-- ============ MENU INFERIOR (abas) — mobile-first ============ -->
+  <nav class="menu-inferior">
+    <button class="menu-item menu-ativo" data-ir="tela-home" aria-label="Início">
+      <i class="fa-solid fa-house"></i>
+      <span>Início</span>
+    </button>
+    <button class="menu-item" data-ir="tela-relatorio" aria-label="Relatório">
+      <i class="fa-solid fa-chart-pie"></i>
+      <span>Relatório</span>
+    </button>
+    <button class="menu-item menu-destaque" data-ir="tela-gasto" aria-label="Adicionar">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button class="menu-item" data-ir="tela-ferramentas" aria-label="Ferramentas">
+      <i class="fa-solid fa-toolbox"></i>
+      <span>Ferramentas</span>
+    </button>
+    <button class="menu-item" data-ir="tela-aprender" aria-label="Aprender">
+      <i class="fa-solid fa-lightbulb"></i>
+      <span>Aprender</span>
+    </button>
+  </nav>
+
+  <!-- Modal de confirmação (para zerar tudo) -->
+  <div id="modal" class="modal escondido" role="dialog" aria-modal="true">
+    <div class="modal-conteudo">
+      <div class="modal-icone"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="modal-titulo">Tem certeza?</h3>
+      <p id="modal-texto">Isso vai apagar todos os gastos e rendas cadastrados. Não dá para desfazer.</p>
+      <div class="modal-botoes">
+        <button class="modal-botao modal-cancelar" id="modal-cancelar">Cancelar</button>
+        <button class="modal-botao modal-confirmar" id="modal-confirmar">Sim, apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

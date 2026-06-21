@@ -1,0 +1,1401 @@
+/* =========================================================
+   EducaFin — Folha de estilos
+   Design: mobile-first, acolhedor, com tipografia legível.
+   Paleta suave: verde (positivo), vermelho (alerta), bege de fundo.
+   ========================================================= */
+
+/* ---------- Variáveis de design (fácil de customizar) ---------- */
+:root {
+  /* Cores principais */
+  --cor-verde:         #2D9B69;   /* positivo, renda, saldo ok */
+  --cor-verde-claro:   #E8F5EE;
+  --cor-verde-escuro:  #217552;
+
+  --cor-azul:          #3B7DD8;   /* acento secundário */
+  --cor-azul-claro:    #E6EEF9;
+  --cor-azul-escuro:   #2A5FAE;
+
+  --cor-vermelho:      #D64545;   /* alerta, gastos */
+  --cor-vermelho-claro:#FCE9E9;
+
+  --cor-laranja:       #E8843C;   /* acento de dicas */
+  --cor-laranja-claro: #FCEEDF;
+
+  /* Neutros */
+  --cor-fundo:         #FAF6EF;   /* bege bem suave (tipo caderno) */
+  --cor-branco:        #FFFFFF;
+  --cor-texto:         #1F2937;
+  --cor-texto-suave:   #6B7280;
+  --cor-borda:         #EADFCC;
+
+  /* Tipografia */
+  --fonte-titulo: 'Fraunces', Georgia, serif;
+  --fonte-corpo:  'Nunito', -apple-system, system-ui, sans-serif;
+
+  /* Sombra e raio */
+  --sombra-suave:  0 2px 10px rgba(31, 41, 55, 0.06);
+  --sombra-media:  0 6px 18px rgba(31, 41, 55, 0.08);
+  --sombra-forte:  0 12px 28px rgba(31, 41, 55, 0.12);
+  --raio:          18px;
+  --raio-pequeno:  12px;
+}
+
+/* ---------- Reset básico ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  font-size: 17px;          /* texto maior — público com dificuldade de leitura */
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fundo com uma textura sutil de "papel" */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% 5%,  rgba(45, 155, 105, 0.05), transparent 40%),
+    radial-gradient(circle at 95% 90%, rgba(59, 125, 216, 0.05), transparent 40%);
+  z-index: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+/* ---------- Cabeçalho ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--cor-branco);
+  border-bottom: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-suave);
+}
+
+.topo-conteudo {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cor-verde), var(--cor-verde-escuro));
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  box-shadow: 0 4px 10px rgba(45, 155, 105, 0.3);
+}
+
+.logo h1 {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+  color: var(--cor-verde-escuro);
+}
+
+.logo-sub {
+  font-size: 0.78rem;
+  color: var(--cor-texto-suave);
+  margin-top: -2px;
+}
+
+/* ---------- Área principal ---------- */
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 18px 110px;  /* espaço para o menu inferior */
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Sistema de telas (só uma visível por vez) ---------- */
+.tela {
+  display: none;
+  animation: entrar 0.35s ease;
+}
+
+.tela-ativa {
+  display: block;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Tela Home ---------- */
+.saudacao {
+  margin-bottom: 18px;
+}
+
+.saudacao h2 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.saudacao-sub {
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  margin-top: 2px;
+}
+
+/* Card de saldo — o herói da home */
+.card-saldo {
+  background: linear-gradient(135deg, var(--cor-verde) 0%, var(--cor-verde-escuro) 100%);
+  color: white;
+  padding: 24px 22px;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-media);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s ease;
+}
+
+/* Quando o saldo fica negativo, muda pra vermelho */
+.card-saldo.negativo {
+  background: linear-gradient(135deg, var(--cor-vermelho) 0%, #A73030 100%);
+}
+
+.card-saldo::after {
+  content: "";
+  position: absolute;
+  right: -40px; top: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.card-saldo-titulo {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.card-saldo-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 2.4rem;
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+}
+
+.aviso-alerta {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: var(--raio-pequeno);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  animation: pulsar 2s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.75; }
+}
+
+/* Resumo: renda / gastos lado a lado */
+.resumo-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.resumo-item {
+  background: var(--cor-branco);
+  border-radius: var(--raio);
+  padding: 14px;
+  box-shadow: var(--sombra-suave);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--cor-borda);
+}
+
+.resumo-icone {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.resumo-verde .resumo-icone {
+  background: var(--cor-verde-claro);
+  color: var(--cor-verde-escuro);
+}
+
+.resumo-vermelho .resumo-icone {
+  background: var(--cor-vermelho-claro);
+  color: var(--cor-vermelho);
+}
+
+.resumo-label {
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+}
+
+.resumo-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+/* Título de seção */
+.secao-titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin: 22px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+/* Botões de ação grandes (grid 2x2) */
+.botoes-acao {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.botao-acao {
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  text-align: left;
+  min-height: 100px;
+}
+
+.botao-acao i {
+  font-size: 1.5rem;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+}
+
+.botao-gasto i   { background: var(--cor-vermelho-claro); color: var(--cor-vermelho); }
+.botao-renda i   { background: var(--cor-verde-claro);    color: var(--cor-verde-escuro); }
+.botao-relatorio i { background: var(--cor-azul-claro);   color: var(--cor-azul-escuro); }
+.botao-aprender i { background: var(--cor-laranja-claro); color: var(--cor-laranja); }
+
+.botao-acao:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-media);
+  border-color: transparent;
+}
+
+.botao-acao:active {
+  transform: translateY(0);
+}
+
+/* Dica rápida */
+.dica-rapida {
+  margin-top: 22px;
+  background: var(--cor-azul-claro);
+  border-radius: var(--raio);
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-left: 4px solid var(--cor-azul);
+}
+
+.dica-rapida-icone {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: var(--cor-azul);
+  color: white;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.dica-rapida-titulo {
+  font-weight: 700;
+  color: var(--cor-azul-escuro);
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.dica-rapida-texto {
+  font-size: 0.95rem;
+  color: var(--cor-texto);
+}
+
+/* ---------- Botão voltar ---------- */
+.botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--cor-texto);
+  margin-bottom: 18px;
+  transition: background 0.15s ease;
+}
+
+.botao-voltar:hover {
+  background: var(--cor-borda);
+}
+
+/* ---------- Títulos de tela interna ---------- */
+.tela-titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+
+.tela-sub {
+  color: var(--cor-texto-suave);
+  margin-top: 4px;
+  margin-bottom: 22px;
+  font-size: 1rem;
+}
+
+/* ---------- Formulários ---------- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--cor-texto);
+}
+
+.campo input {
+  padding: 16px 18px;
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-branco);
+  font-size: 1.05rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: var(--cor-verde);
+  box-shadow: 0 0 0 4px rgba(45, 155, 105, 0.15);
+}
+
+/* Categorias (chips clicáveis) */
+.categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--cor-branco);
+  border: 2px solid var(--cor-borda);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--cor-texto);
+  transition: all 0.15s ease;
+}
+
+.categoria:hover {
+  border-color: var(--cor-verde);
+}
+
+.categoria.selecionada {
+  background: var(--cor-verde);
+  color: white;
+  border-color: var(--cor-verde);
+  box-shadow: 0 4px 10px rgba(45, 155, 105, 0.3);
+}
+
+/* Botão salvar — grande, destaque */
+.botao-salvar {
+  padding: 18px;
+  border-radius: var(--raio);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.15s ease;
+  letter-spacing: 0.01em;
+}
+
+.botao-salvar-verde {
+  background: linear-gradient(135deg, var(--cor-verde), var(--cor-verde-escuro));
+  box-shadow: 0 6px 14px rgba(45, 155, 105, 0.35);
+}
+
+.botao-salvar-vermelho {
+  background: linear-gradient(135deg, var(--cor-vermelho), #A73030);
+  box-shadow: 0 6px 14px rgba(214, 69, 69, 0.35);
+}
+
+.botao-salvar:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.botao-salvar:active {
+  transform: translateY(0);
+}
+
+/* ---------- Relatório ---------- */
+.grafico-wrap {
+  background: var(--cor-branco);
+  padding: 20px;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--cor-borda);
+  margin-bottom: 8px;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#grafico-categorias {
+  max-height: 280px;
+}
+
+.grafico-vazio {
+  text-align: center;
+  color: var(--cor-texto-suave);
+  padding: 30px 20px;
+}
+
+.grafico-vazio i {
+  font-size: 3rem;
+  color: var(--cor-borda);
+  margin-bottom: 12px;
+}
+
+.grafico-vazio p {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.grafico-vazio-sub {
+  font-weight: 400 !important;
+  font-size: 0.9rem !important;
+  margin-top: 4px;
+}
+
+/* Lista de categorias com barra de proporção */
+.lista-categorias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.item-categoria {
+  background: var(--cor-branco);
+  padding: 14px 16px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--cor-borda);
+}
+
+.item-categoria-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.item-categoria-nome {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-categoria-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  color: var(--cor-vermelho);
+}
+
+.barra-fundo {
+  height: 8px;
+  background: var(--cor-fundo);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-preenchimento {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cor-vermelho), #E87B7B);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+/* Listas de gastos e rendas */
+.lista-gastos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-transacao {
+  background: var(--cor-branco);
+  padding: 14px 16px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--cor-borda);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  animation: entrar 0.25s ease;
+}
+
+.item-transacao-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-transacao-desc {
+  font-weight: 700;
+  font-size: 0.98rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-transacao-meta {
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+  margin-top: 2px;
+}
+
+.item-transacao-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.valor-verde    { color: var(--cor-verde-escuro); }
+.valor-vermelho { color: var(--cor-vermelho); }
+
+.botao-remover {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--cor-vermelho-claro);
+  color: var(--cor-vermelho);
+  display: grid; place-items: center;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.botao-remover:hover {
+  background: var(--cor-vermelho);
+  color: white;
+}
+
+.lista-vazia {
+  text-align: center;
+  padding: 22px;
+  color: var(--cor-texto-suave);
+  font-style: italic;
+  font-size: 0.95rem;
+}
+
+/* ---------- Tela Aprender — cards de dicas ---------- */
+.dicas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-dica {
+  background: var(--cor-branco);
+  border-radius: var(--raio);
+  padding: 20px;
+  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--cor-borda);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-dica:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-media);
+}
+
+.card-dica-icone {
+  width: 50px; height: 50px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 1.3rem;
+  color: white;
+  margin-bottom: 12px;
+}
+
+.cor-azul     { background: var(--cor-azul); }
+.cor-verde    { background: var(--cor-verde); }
+.cor-vermelha { background: var(--cor-vermelho); }
+.cor-laranja  { background: var(--cor-laranja); }
+
+.card-dica h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.card-dica p {
+  color: var(--cor-texto);
+  line-height: 1.55;
+}
+
+/* ---------- Menu inferior (mobile) ---------- */
+.menu-inferior {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--cor-branco);
+  border-top: 1px solid var(--cor-borda);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 6px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -4px 16px rgba(31, 41, 55, 0.06);
+  z-index: 20;
+}
+
+.menu-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  color: var(--cor-texto-suave);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.menu-item i {
+  font-size: 1.15rem;
+}
+
+.menu-item:hover {
+  color: var(--cor-verde-escuro);
+}
+
+.menu-ativo {
+  color: var(--cor-verde-escuro);
+  background: var(--cor-verde-claro);
+}
+
+/* Botão central de destaque (+) */
+.menu-destaque {
+  position: relative;
+  width: 58px; height: 58px;
+  background: linear-gradient(135deg, var(--cor-verde), var(--cor-verde-escuro));
+  color: white !important;
+  border-radius: 50%;
+  margin-top: -28px;
+  box-shadow: 0 6px 16px rgba(45, 155, 105, 0.4);
+  flex: 0 0 auto;
+  padding: 0;
+  transition: transform 0.2s ease;
+}
+
+.menu-destaque i {
+  font-size: 1.5rem;
+}
+
+.menu-destaque:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, var(--cor-verde-escuro), var(--cor-verde));
+}
+
+.menu-destaque span { display: none; }
+
+/* ---------- Toast (mensagens) ---------- */
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--cor-texto);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: var(--sombra-forte);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 90%;
+  text-align: center;
+}
+
+.toast.aparecer {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-sucesso { background: var(--cor-verde-escuro); }
+.toast-alerta  { background: var(--cor-vermelho); }
+
+/* ---------- Modal ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 41, 55, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  animation: entrar 0.2s ease;
+}
+
+.modal-conteudo {
+  background: var(--cor-branco);
+  border-radius: var(--raio);
+  padding: 28px 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--sombra-forte);
+}
+
+.modal-icone {
+  width: 64px; height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--cor-vermelho-claro);
+  color: var(--cor-vermelho);
+  display: grid; place-items: center;
+  font-size: 1.8rem;
+}
+
+.modal-conteudo h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+}
+
+.modal-conteudo p {
+  color: var(--cor-texto-suave);
+  margin-bottom: 20px;
+}
+
+.modal-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.modal-botao {
+  padding: 14px;
+  border-radius: var(--raio-pequeno);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: filter 0.15s ease;
+}
+
+.modal-cancelar {
+  background: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.modal-confirmar {
+  background: var(--cor-vermelho);
+  color: white;
+}
+
+.modal-botao:hover { filter: brightness(0.95); }
+
+/* ---------- Utilitário ---------- */
+.escondido { display: none !important; }
+
+/* ---------- Desktop: aproveitar mais espaço ---------- */
+@media (min-width: 720px) {
+  main {
+    padding: 30px 24px 140px;
+  }
+
+  .botoes-acao {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .resumo-linha {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card-saldo-valor { font-size: 2.8rem; }
+
+  .dicas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+}
+
+
+/* =========================================================
+   NOVAS FUNCIONALIDADES (v2): Calculadora, Dívidas, Cartão
+   ========================================================= */
+
+/* ---------- Cores dos novos botões de ferramenta ---------- */
+.botao-calc i     { background: #E6EEF9; color: var(--cor-azul-escuro); }
+.botao-dividas i  { background: var(--cor-vermelho-claro); color: var(--cor-vermelho); }
+.botao-cartao i   { background: var(--cor-laranja-claro); color: var(--cor-laranja); }
+.botao-zerar i    { background: #F3F0EA; color: var(--cor-texto-suave); }
+
+/* ---------- Tabs (alternador Investir/Dívida) ---------- */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 5px;
+  margin-bottom: 18px;
+}
+
+.tab {
+  padding: 12px 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--cor-texto-suave);
+  transition: all 0.2s ease;
+}
+
+.tab:hover { color: var(--cor-texto); }
+
+.tab.tab-ativa {
+  background: var(--cor-verde);
+  color: white;
+  box-shadow: 0 4px 8px rgba(45, 155, 105, 0.3);
+}
+
+.tab.tab-ativa.tab-vermelha {
+  background: var(--cor-vermelho);
+  box-shadow: 0 4px 8px rgba(214, 69, 69, 0.3);
+}
+
+/* ---------- Campo ajuda (texto pequeno abaixo do input) ---------- */
+.campo-ajuda {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* ---------- Linha dupla (dois campos lado a lado) ---------- */
+.linha-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.linha-botoes {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ---------- Card de resultado da calculadora ---------- */
+.card-resultado {
+  background: linear-gradient(135deg, var(--cor-verde), var(--cor-verde-escuro));
+  color: white;
+  padding: 24px 22px;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-media);
+  position: relative;
+  overflow: hidden;
+  animation: entrar 0.4s ease;
+}
+
+.card-resultado.divida {
+  background: linear-gradient(135deg, var(--cor-vermelho), #A73030);
+}
+
+.card-resultado::after {
+  content: "";
+  position: absolute;
+  right: -50px; top: -50px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.card-resultado-titulo {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.card-resultado-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 2.4rem;
+  letter-spacing: -0.02em;
+  margin: 6px 0 16px;
+}
+
+.card-resultado-detalhes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.detalhe-label {
+  font-size: 0.78rem;
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+.detalhe-valor {
+  font-family: var(--fonte-titulo);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* ---------- Botão adicionar (novo padrão) ---------- */
+.botao-adicionar {
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--raio);
+  background: var(--cor-branco);
+  border: 2px dashed var(--cor-verde);
+  color: var(--cor-verde-escuro);
+  font-weight: 700;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s ease;
+  margin-bottom: 16px;
+}
+
+.botao-adicionar:hover {
+  background: var(--cor-verde-claro);
+}
+
+.botao-cancelar {
+  background: var(--cor-borda);
+  color: var(--cor-texto);
+  box-shadow: none;
+}
+
+.botao-cancelar:hover {
+  background: #D9CCB5;
+  transform: none;
+  filter: none;
+}
+
+/* ---------- Formulário recolhível (expansível) ---------- */
+.form-recolhivel {
+  background: var(--cor-branco);
+  padding: 18px;
+  border-radius: var(--raio);
+  border: 1px solid var(--cor-borda);
+  margin-bottom: 16px;
+  animation: entrar 0.25s ease;
+}
+
+/* ---------- Card de resumo de dívida (vermelho) ---------- */
+.card-divida-resumo {
+  background: linear-gradient(135deg, var(--cor-vermelho), #A73030);
+}
+
+.card-saldo-extra {
+  font-size: 0.88rem;
+  opacity: 0.9;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* ---------- Lista de dívidas ---------- */
+.lista-dividas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-divida {
+  background: var(--cor-branco);
+  padding: 18px;
+  border-radius: var(--raio);
+  border: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-suave);
+  animation: entrar 0.25s ease;
+}
+
+.card-divida-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.card-divida-nome {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.chip-tipo {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cor-vermelho-claro);
+  color: var(--cor-vermelho);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card-divida-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.info-mini-label {
+  font-size: 0.78rem;
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+}
+
+.info-mini-valor {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.info-mini-valor.vermelho { color: var(--cor-vermelho); }
+.info-mini-valor.verde    { color: var(--cor-verde-escuro); }
+
+.progresso-divida {
+  margin: 10px 0;
+}
+
+.progresso-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.progresso-info .completo { color: var(--cor-verde-escuro); }
+
+.barra-progresso-fundo {
+  height: 10px;
+  background: var(--cor-fundo);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-progresso-preenchimento {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cor-verde), var(--cor-verde-escuro));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.card-divida-acoes {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.botao-pagar-parcela {
+  padding: 12px;
+  background: var(--cor-verde-claro);
+  color: var(--cor-verde-escuro);
+  border-radius: var(--raio-pequeno);
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.botao-pagar-parcela:hover {
+  background: var(--cor-verde);
+  color: white;
+}
+
+.botao-pagar-parcela:disabled {
+  background: #EFEBE1;
+  color: var(--cor-texto-suave);
+  cursor: not-allowed;
+}
+
+.card-divida.divida-quitada {
+  border-color: var(--cor-verde);
+  background: var(--cor-verde-claro);
+}
+
+.tag-quitada {
+  background: var(--cor-verde);
+  color: white;
+}
+
+/* ---------- Seletor de mês (cartão) ---------- */
+.seletor-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--sombra-suave);
+}
+
+.seletor-mes-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  display: grid; place-items: center;
+  transition: background 0.15s ease;
+}
+
+.seletor-mes-btn:hover {
+  background: var(--cor-borda);
+}
+
+.seletor-mes-info {
+  text-align: center;
+  flex: 1;
+}
+
+.seletor-mes-label {
+  font-size: 0.78rem;
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+}
+
+.seletor-mes-texto {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.25rem;
+  text-transform: capitalize;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Card fatura ---------- */
+.card-fatura {
+  background: linear-gradient(135deg, var(--cor-laranja), #C66B2B);
+  color: white;
+  padding: 22px;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-media);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-fatura::after {
+  content: "";
+  position: absolute;
+  right: -50px; top: -50px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Previsão dos próximos meses (mini-gráfico) ---------- */
+.previsao-meses {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 14px 10px;
+  margin-bottom: 10px;
+}
+
+.previsao-mes {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.previsao-mes-barra {
+  width: 100%;
+  height: 70px;
+  background: var(--cor-fundo);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.previsao-mes-preenchimento {
+  width: 100%;
+  background: linear-gradient(to top, var(--cor-laranja), #E8A06E);
+  transition: height 0.4s ease;
+  min-height: 2px;
+}
+
+.previsao-mes-nome {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+  text-transform: uppercase;
+}
+
+.previsao-mes-valor {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  white-space: nowrap;
+}
+
+.previsao-mes.destaque .previsao-mes-nome { color: var(--cor-laranja); }
+
+/* ---------- Item de parcela ---------- */
+.item-parcela-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chip-parcela {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cor-laranja-claro);
+  color: var(--cor-laranja);
+  margin-left: 6px;
+}
+
+/* ---------- Responsivo: ajustes para telas maiores ---------- */
+@media (min-width: 720px) {
+  .card-resultado-valor { font-size: 2.8rem; }
+
+  .linha-dupla {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lista-dividas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}
+
